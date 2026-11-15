@@ -1,16 +1,17 @@
 using System;
+using System.Data.Common;
 using System.IO;
+using System.Threading;
+using System.Threading.Tasks;
 using AcolheStock.Models;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 
 namespace AcolheStock.Data
 {
-    /// <summary>
-    /// Contexto do Entity Framework Core configurado para SQLite local.
-    /// Opera de forma totalmente offline, armazenando os dados em arquivo local.
-    /// </summary>
     public class AppDbContext : DbContext
     {
+        private static readonly SqlitePragmaInterceptor PragmaInterceptor = new();
         private readonly string? _customDbPath;
 
         public DbSet<Item> Itens => Set<Item>();
@@ -31,18 +32,12 @@ namespace AcolheStock.Data
 
         public static string ObterCaminhoPadraoBanco()
         {
-            // Salva na pasta de dados do aplicativo local do usuário (ex: %LocalAppData%/AcolheStock/acolhestock.db)
-            // garantindo permissões de leitura/escrita mesmo sem privilégios de administrador.
             string pastaApp = Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
                 "AcolheStock"
             );
 
-            if (!Directory.Exists(pastaApp))
-            {
-                Directory.CreateDirectory(pastaApp);
-            }
-
+            Directory.CreateDirectory(pastaApp);
             return Path.Combine(pastaApp, "acolhestock.db");
         }
 
@@ -51,7 +46,9 @@ namespace AcolheStock.Data
             if (!optionsBuilder.IsConfigured)
             {
                 string caminhoBanco = _customDbPath ?? ObterCaminhoPadraoBanco();
-                optionsBuilder.UseSqlite($"Data Source={caminhoBanco}");
+                optionsBuilder
+                    .UseSqlite($"Data Source={caminhoBanco};Default Timeout=10")
+                    .AddInterceptors(PragmaInterceptor);
             }
         }
 
@@ -59,7 +56,6 @@ namespace AcolheStock.Data
         {
             base.OnModelCreating(modelBuilder);
 
-            // Configuração da entidade Item
             modelBuilder.Entity<Item>(entity =>
             {
                 entity.HasKey(e => e.Id);
@@ -69,23 +65,20 @@ namespace AcolheStock.Data
                 entity.Property(e => e.Lote).HasMaxLength(50);
                 entity.Property(e => e.Localizacao).HasMaxLength(100);
                 entity.Property(e => e.Observacoes).HasMaxLength(500);
-
                 entity.Property(e => e.QuantidadeAtual).HasPrecision(18, 2);
                 entity.Property(e => e.EstoqueMinimo).HasPrecision(18, 2);
+                entity.Property(e => e.Versao).IsConcurrencyToken();
 
-                // Índices para otimizar consultas comuns
                 entity.HasIndex(e => e.Categoria);
                 entity.HasIndex(e => e.DataValidade);
                 entity.HasIndex(e => e.Ativo);
 
-                // Relação 1 para N com Movimentações
                 entity.HasMany(e => e.Movimentacoes)
                       .WithOne(m => m.Item)
                       .HasForeignKey(m => m.ItemId)
-                      .OnDelete(DeleteBehavior.Restrict); // Evita exclusão acidental de itens com histórico
+                      .OnDelete(DeleteBehavior.Restrict);
             });
 
-            // Configuração da entidade MovimentacaoEstoque
             modelBuilder.Entity<MovimentacaoEstoque>(entity =>
             {
                 entity.HasKey(e => e.Id);
@@ -95,11 +88,39 @@ namespace AcolheStock.Data
                 entity.Property(e => e.Responsavel).HasMaxLength(100);
                 entity.Property(e => e.Observacao).HasMaxLength(500);
 
-                // Índices para consultas por data e tipo
                 entity.HasIndex(e => e.DataMovimentacao);
                 entity.HasIndex(e => e.Tipo);
             });
         }
+
+        private sealed class SqlitePragmaInterceptor : DbConnectionInterceptor
+        {
+            public override void ConnectionOpened(DbConnection connection, ConnectionEndEventData eventData)
+            {
+                using var cmd = connection.CreateCommand();
+                cmd.CommandText = """
+                    PRAGMA journal_mode = WAL;
+                    PRAGMA synchronous = NORMAL;
+                    PRAGMA foreign_keys = ON;
+                    PRAGMA busy_timeout = 5000;
+                    """;
+                cmd.ExecuteNonQuery();
+            }
+
+            public override async Task ConnectionOpenedAsync(
+                DbConnection connection,
+                ConnectionEndEventData eventData,
+                CancellationToken cancellationToken = default)
+            {
+                await using var cmd = connection.CreateCommand();
+                cmd.CommandText = """
+                    PRAGMA journal_mode = WAL;
+                    PRAGMA synchronous = NORMAL;
+                    PRAGMA foreign_keys = ON;
+                    PRAGMA busy_timeout = 5000;
+                    """;
+                await cmd.ExecuteNonQueryAsync(cancellationToken);
+            }
+        }
     }
 }
-

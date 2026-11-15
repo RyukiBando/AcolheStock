@@ -10,9 +10,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace AcolheStock.Services
 {
-    /// <summary>
-    /// Serviço de inteligência e alertas automáticos sobre validade e estoque mínimo.
-    /// </summary>
     public class AlertaService : IAlertaService
     {
         private readonly AppDbContext _context;
@@ -24,42 +21,99 @@ namespace AcolheStock.Services
 
         public async Task<List<AlertaEstoque>> ObterTodosAlertasAsync(int diasAlertaValidade = 30)
         {
+            var itensAtivos = await _context.Itens
+                .AsNoTracking()
+                .Where(i => i.Ativo)
+                .ToListAsync();
+
             var alertas = new List<AlertaEstoque>();
+            alertas.AddRange(GerarAlertasValidade(itensAtivos, diasAlertaValidade));
+            alertas.AddRange(GerarAlertasEstoqueBaixo(itensAtivos));
 
-            var alertasValidade = await ObterAlertasValidadeAsync(diasAlertaValidade);
-            var alertasEstoque = await ObterAlertasEstoqueBaixoAsync();
-
-            alertas.AddRange(alertasValidade);
-            alertas.AddRange(alertasEstoque);
-
-            // Ordena os alertas: mais críticos primeiro, depois por nome
             return alertas
                 .OrderByDescending(a => a.Nivel)
-                .ThenBy(a => a.DiasParaVencer.HasValue ? a.DiasParaVencer.Value : int.MaxValue)
+                .ThenBy(a => a.DiasParaVencer ?? int.MaxValue)
                 .ThenBy(a => a.ItemNome)
                 .ToList();
         }
 
         public async Task<List<AlertaEstoque>> ObterAlertasValidadeAsync(int diasAlertaValidade = 30)
         {
-            DateTime hoje = DateTime.Today;
-            DateTime dataLimite = hoje.AddDays(diasAlertaValidade);
-
-            // Seleciona itens ativos que possuem data de validade definida e saldo positivo
             var itens = await _context.Itens
+                .AsNoTracking()
                 .Where(i => i.Ativo && i.DataValidade.HasValue && i.QuantidadeAtual > 0)
                 .ToListAsync();
 
+            return GerarAlertasValidade(itens, diasAlertaValidade);
+        }
+
+        public async Task<List<AlertaEstoque>> ObterAlertasEstoqueBaixoAsync()
+        {
+            var itens = await _context.Itens
+                .AsNoTracking()
+                .Where(i => i.Ativo && i.QuantidadeAtual <= i.EstoqueMinimo)
+                .ToListAsync();
+
+            return GerarAlertasEstoqueBaixo(itens);
+        }
+
+        public async Task<ResumoEstoque> ObterResumoDashboardAsync(int diasAlertaValidade = 30)
+        {
+            DateTime hoje = DateTime.Today;
+            DateTime dataLimite = hoje.AddDays(diasAlertaValidade);
+            DateTime primeiroDiaMes = new(hoje.Year, hoje.Month, 1);
+            DateTime primeiroDiaProximoMes = primeiroDiaMes.AddMonths(1);
+
+            var itens = await _context.Itens.AsNoTracking().ToListAsync();
+
+            var movimentacoesMes = await _context.Movimentacoes
+                .AsNoTracking()
+                .Where(m => m.DataMovimentacao >= primeiroDiaMes && m.DataMovimentacao < primeiroDiaProximoMes)
+                .ToListAsync();
+
+            return new ResumoEstoque
+            {
+                TotalItensCadastrados = itens.Count,
+                TotalItensAtivos = itens.Count(i => i.Ativo),
+                ItensComEstoqueBaixo = itens.Count(i => i.Ativo && i.QuantidadeAtual <= i.EstoqueMinimo && i.QuantidadeAtual > 0),
+                ItensEstoqueZerado = itens.Count(i => i.Ativo && i.QuantidadeAtual <= 0),
+                ItensVencidos = itens.Count(i =>
+                    i.Ativo &&
+                    i.QuantidadeAtual > 0 &&
+                    i.DataValidade.HasValue &&
+                    i.DataValidade.Value.Date < hoje),
+                ItensProximosVencimento = itens.Count(i =>
+                    i.Ativo &&
+                    i.QuantidadeAtual > 0 &&
+                    i.DataValidade.HasValue &&
+                    i.DataValidade.Value.Date >= hoje &&
+                    i.DataValidade.Value.Date <= dataLimite),
+                TotalEntradasMesAtual = movimentacoesMes
+                    .Where(m => m.Tipo == TipoMovimentacao.Entrada)
+                    .Sum(m => m.Quantidade),
+                TotalSaidasMesAtual = movimentacoesMes
+                    .Where(m => m.Tipo == TipoMovimentacao.Saida)
+                    .Sum(m => m.Quantidade),
+                TotalDescartesMesAtual = movimentacoesMes
+                    .Where(m => m.Tipo == TipoMovimentacao.Descarte)
+                    .Sum(m => m.Quantidade),
+                TotalMovimentacoesMesAtual = movimentacoesMes.Count
+            };
+        }
+
+        private static List<AlertaEstoque> GerarAlertasValidade(IEnumerable<Item> itens, int diasAlertaValidade)
+        {
+            DateTime hoje = DateTime.Today;
+            DateTime dataLimite = hoje.AddDays(diasAlertaValidade);
             var alertas = new List<AlertaEstoque>();
 
-            foreach (var item in itens)
+            foreach (var item in itens.Where(i => i.Ativo && i.DataValidade.HasValue && i.QuantidadeAtual > 0))
             {
                 var validade = item.DataValidade!.Value.Date;
                 int diferencaDias = (validade - hoje).Days;
 
                 if (validade < hoje)
                 {
-                    // PRODUTO VENCIDO
                     alertas.Add(new AlertaEstoque
                     {
                         ItemId = item.Id,
@@ -77,7 +131,6 @@ namespace AcolheStock.Services
                 }
                 else if (validade <= dataLimite)
                 {
-                    // VALIDADE PRÓXIMA
                     var nivel = diferencaDias <= 7 ? NivelAlerta.Critico : NivelAlerta.Atencao;
                     string urgencia = diferencaDias <= 7 ? "URGENTE: Vence em breve!" : "Atenção:";
 
@@ -101,19 +154,14 @@ namespace AcolheStock.Services
             return alertas;
         }
 
-        public async Task<List<AlertaEstoque>> ObterAlertasEstoqueBaixoAsync()
+        private static List<AlertaEstoque> GerarAlertasEstoqueBaixo(IEnumerable<Item> itens)
         {
-            var itens = await _context.Itens
-                .Where(i => i.Ativo && i.QuantidadeAtual <= i.EstoqueMinimo)
-                .ToListAsync();
-
             var alertas = new List<AlertaEstoque>();
 
-            foreach (var item in itens)
+            foreach (var item in itens.Where(i => i.Ativo && i.QuantidadeAtual <= i.EstoqueMinimo))
             {
                 if (item.QuantidadeAtual <= 0)
                 {
-                    // ESTOQUE TOTALMENTE ESGOTADO
                     alertas.Add(new AlertaEstoque
                     {
                         ItemId = item.Id,
@@ -131,7 +179,6 @@ namespace AcolheStock.Services
                 }
                 else
                 {
-                    // ESTOQUE ABAIXO DO MÍNIMO
                     alertas.Add(new AlertaEstoque
                     {
                         ItemId = item.Id,
@@ -151,65 +198,5 @@ namespace AcolheStock.Services
 
             return alertas;
         }
-
-        public async Task<ResumoEstoque> ObterResumoDashboardAsync(int diasAlertaValidade = 30)
-        {
-            DateTime hoje = DateTime.Today;
-            DateTime dataLimite = hoje.AddDays(diasAlertaValidade);
-            DateTime primeiroDiaMes = new DateTime(hoje.Year, hoje.Month, 1);
-            DateTime primeiroDiaProximoMes = primeiroDiaMes.AddMonths(1);
-
-            var itens = await _context.Itens.ToListAsync();
-
-            int totalCadastrados = itens.Count;
-            int totalAtivos = itens.Count(i => i.Ativo);
-            int estoqueBaixo = itens.Count(i => i.Ativo && i.QuantidadeAtual <= i.EstoqueMinimo && i.QuantidadeAtual > 0);
-            int estoqueZerado = itens.Count(i => i.Ativo && i.QuantidadeAtual <= 0);
-
-            int vencidos = itens.Count(i =>
-                i.Ativo &&
-                i.QuantidadeAtual > 0 &&
-                i.DataValidade.HasValue &&
-                i.DataValidade.Value.Date < hoje);
-
-            int proximosVencimento = itens.Count(i =>
-                i.Ativo &&
-                i.QuantidadeAtual > 0 &&
-                i.DataValidade.HasValue &&
-                i.DataValidade.Value.Date >= hoje &&
-                i.DataValidade.Value.Date <= dataLimite);
-
-            // Movimentações no mês atual
-            var movimentacoesMes = await _context.Movimentacoes
-                .Where(m => m.DataMovimentacao >= primeiroDiaMes && m.DataMovimentacao < primeiroDiaProximoMes)
-                .ToListAsync();
-
-            decimal totalEntradas = movimentacoesMes
-                .Where(m => m.Tipo == TipoMovimentacao.Entrada)
-                .Sum(m => m.Quantidade);
-
-            decimal totalSaidas = movimentacoesMes
-                .Where(m => m.Tipo == TipoMovimentacao.Saida)
-                .Sum(m => m.Quantidade);
-
-            decimal totalDescartes = movimentacoesMes
-                .Where(m => m.Tipo == TipoMovimentacao.Descarte)
-                .Sum(m => m.Quantidade);
-
-            return new ResumoEstoque
-            {
-                TotalItensCadastrados = totalCadastrados,
-                TotalItensAtivos = totalAtivos,
-                ItensComEstoqueBaixo = estoqueBaixo,
-                ItensEstoqueZerado = estoqueZerado,
-                ItensVencidos = vencidos,
-                ItensProximosVencimento = proximosVencimento,
-                TotalEntradasMesAtual = totalEntradas,
-                TotalSaidasMesAtual = totalSaidas,
-                TotalDescartesMesAtual = totalDescartes,
-                TotalMovimentacoesMesAtual = movimentacoesMes.Count
-            };
-        }
     }
 }
-

@@ -1,42 +1,41 @@
 using System;
-using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using AcolheStock.Models;
 using Microsoft.EntityFrameworkCore;
 
 namespace AcolheStock.Data
 {
-    /// <summary>
-    /// Utilitário para garantir a criação do banco de dados SQLite local
-    /// e opcionalmente popular dados iniciais para testes/demonstração.
-    /// </summary>
     public static class DbInitializer
     {
-        /// <summary>
-        /// Garante que o banco de dados e suas tabelas foram criados localmente.
-        /// </summary>
+        private static readonly SemaphoreSlim _initLock = new(1, 1);
+
         public static async Task InicializarBancoAsync(AppDbContext context, bool semearDadosIniciais = false)
         {
-            // Cria o banco e as tabelas SQLite se ainda não existirem
-            await context.Database.EnsureCreatedAsync();
-
-            if (semearDadosIniciais && !await context.Itens.AnyAsync())
+            await _initLock.WaitAsync();
+            try
             {
-                await SemearDadosExemploAsync(context);
+                await context.Database.EnsureCreatedAsync();
+
+                if (semearDadosIniciais && !await context.Itens.AnyAsync())
+                {
+                    await using var transaction = await context.Database.BeginTransactionAsync();
+                    await SemearDadosExemploAsync(context);
+                    await transaction.CommitAsync();
+                }
+            }
+            finally
+            {
+                _initLock.Release();
             }
         }
 
-        /// <summary>
-        /// Popula o banco com itens e doações de exemplo para demonstrar
-        /// as categorias (alimentos, roupas, medicamentos) e os alertas automáticos.
-        /// </summary>
         private static async Task SemearDadosExemploAsync(AppDbContext context)
         {
             DateTime hoje = DateTime.Today;
 
             var itens = new[]
             {
-                // Alimentos
                 new Item
                 {
                     Nome = "Arroz Branco Tipo 1 (5kg)",
@@ -57,8 +56,8 @@ namespace AcolheStock.Data
                     Categoria = CategoriaItem.Alimento,
                     UnidadeMedida = "Litro",
                     QuantidadeAtual = 12,
-                    EstoqueMinimo = 20, // Dispara alerta de estoque baixo!
-                    DataValidade = hoje.AddDays(5), // Dispara alerta de validade próxima!
+                    EstoqueMinimo = 20,
+                    DataValidade = hoje.AddDays(5),
                     Lote = "LT-LEI-092",
                     Localizacao = "Despensa - Prateleira A2",
                     DataCadastro = hoje.AddDays(-20)
@@ -71,13 +70,11 @@ namespace AcolheStock.Data
                     UnidadeMedida = "Unidade",
                     QuantidadeAtual = 8,
                     EstoqueMinimo = 10,
-                    DataValidade = hoje.AddDays(-2), // Dispara alerta de PRODUTO VENCIDO!
+                    DataValidade = hoje.AddDays(-2),
                     Lote = "LT-IOG-771",
                     Localizacao = "Geladeira 1",
                     DataCadastro = hoje.AddDays(-25)
                 },
-
-                // Medicamentos
                 new Item
                 {
                     Nome = "Paracetamol 500mg (20 comprimidos)",
@@ -98,14 +95,12 @@ namespace AcolheStock.Data
                     Categoria = CategoriaItem.Medicamento,
                     UnidadeMedida = "Frasco",
                     QuantidadeAtual = 4,
-                    EstoqueMinimo = 10, // Estoque baixo!
-                    DataValidade = hoje.AddDays(15), // Validade próxima!
+                    EstoqueMinimo = 10,
+                    DataValidade = hoje.AddDays(15),
                     Lote = "MED-DIP-4410",
                     Localizacao = "Farmácia - Gaveta 2",
                     DataCadastro = hoje.AddDays(-15)
                 },
-
-                // Roupas
                 new Item
                 {
                     Nome = "Cobertor de Casal Antialérgico",
@@ -113,8 +108,8 @@ namespace AcolheStock.Data
                     Categoria = CategoriaItem.Roupa,
                     UnidadeMedida = "Peça",
                     QuantidadeAtual = 3,
-                    EstoqueMinimo = 10, // Alerta de estoque baixo crítico!
-                    DataValidade = null, // Roupa não tem validade
+                    EstoqueMinimo = 10,
+                    DataValidade = null,
                     Localizacao = "Almoxarifado B - Gavetão 1",
                     DataCadastro = hoje.AddDays(-40)
                 },
@@ -130,8 +125,6 @@ namespace AcolheStock.Data
                     Localizacao = "Almoxarifado B - Prateleira Roupas Infantis",
                     DataCadastro = hoje.AddDays(-12)
                 },
-
-                // Higiene
                 new Item
                 {
                     Nome = "Sabonete em Barra Neutro (90g)",
@@ -149,7 +142,6 @@ namespace AcolheStock.Data
             await context.Itens.AddRangeAsync(itens);
             await context.SaveChangesAsync();
 
-            // Adiciona histórico de movimentações de exemplo
             var movimentacoes = new[]
             {
                 new MovimentacaoEstoque
@@ -175,7 +167,7 @@ namespace AcolheStock.Data
                 },
                 new MovimentacaoEstoque
                 {
-                    ItemId = itens[5].Id, // Cobertores
+                    ItemId = itens[5].Id,
                     Tipo = TipoMovimentacao.Entrada,
                     Quantidade = 15,
                     DataMovimentacao = hoje.AddDays(-40),
@@ -200,4 +192,3 @@ namespace AcolheStock.Data
         }
     }
 }
-

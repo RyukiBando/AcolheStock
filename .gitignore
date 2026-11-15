@@ -366,11 +366,6 @@ FodyWeavers.xsd
 # AcolheStock - Arquivos e Pastas Locais Não Versionados
 # -------------------------------------------------------------
 
-# Testes locais
-AcolheStock.Tests/
-[Tt]ests/
-[Tt]est/
-
 # Bancos de dados locais SQLite e logs do SQLite
 *.db
 *.db-shm
