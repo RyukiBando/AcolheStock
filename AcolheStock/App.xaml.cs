@@ -1,6 +1,5 @@
-﻿using System.Configuration;
-using System.Data;
-using System.Windows;
+﻿using System.Windows;
+using AcolheStock.Data;
 
 namespace AcolheStock
 {
@@ -9,6 +8,13 @@ namespace AcolheStock
     /// </summary>
     public partial class App : Application
     {
-    }
+        protected override async void OnStartup(StartupEventArgs e)
+        {
+            base.OnStartup(e);
 
+            // Garante que o banco SQLite e tabelas existem localmente ao iniciar o app
+            using var context = new AppDbContext();
+            await DbInitializer.InicializarBancoAsync(context, semearDadosIniciais: true);
+        }
+    }
 }

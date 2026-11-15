@@ -361,3 +361,30 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+
+# -------------------------------------------------------------
+# AcolheStock - Arquivos e Pastas Locais Não Versionados
+# -------------------------------------------------------------
+
+# Testes locais
+AcolheStock.Tests/
+[Tt]ests/
+[Tt]est/
+
+# Bancos de dados locais SQLite e logs do SQLite
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+
+# Backups do banco de dados local
+*Backup*/
+*.bak
+
+# Relatórios temporários e exportações CSV gerados localmente
+*.csv
+
+# Configurações de IDEs locais (VS Code, JetBrains Rider)
+.vscode/
+.idea/
