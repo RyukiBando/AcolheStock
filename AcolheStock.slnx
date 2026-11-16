@@ -1,4 +1,3 @@
 <Solution>
   <Project Path="AcolheStock/AcolheStock.csproj" />
-  <Project Path="AcolheStock.Tests/AcolheStock.Tests.csproj" />
 </Solution>

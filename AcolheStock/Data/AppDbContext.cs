@@ -34,11 +34,32 @@ namespace AcolheStock.Data
         {
             string pastaApp = Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                "AcolheStock"
+                "doa.ai"
             );
 
             Directory.CreateDirectory(pastaApp);
-            return Path.Combine(pastaApp, "acolhestock.db");
+            string novoBanco = Path.Combine(pastaApp, "doa_ai.db");
+
+            // Migra suavemente dados do banco antigo se existir
+            string pastaLegada = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "AcolheStock"
+            );
+            string bancoLegado = Path.Combine(pastaLegada, "acolhestock.db");
+
+            if (File.Exists(bancoLegado) && !File.Exists(novoBanco))
+            {
+                try
+                {
+                    File.Copy(bancoLegado, novoBanco, true);
+                }
+                catch
+                {
+                    return bancoLegado;
+                }
+            }
+
+            return novoBanco;
         }
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)

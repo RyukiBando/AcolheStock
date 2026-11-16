@@ -36,7 +36,7 @@ namespace AcolheStock.Services
                     await DbInitializer.InicializarBancoAsync(context, semearDadosIniciais: false);
                 }
 
-                string nomeArquivoBackup = $"AcolheStock_Backup_{DateTime.Now:yyyyMMdd_HHmmss_fff}.db";
+                string nomeArquivoBackup = $"doa_ai_Backup_{DateTime.Now:yyyyMMdd_HHmmss_fff}.db";
                 string caminhoArquivoDestino = Path.Combine(pastaDestino, nomeArquivoBackup);
 
                 await using (var origem = new SqliteConnection($"Data Source={_caminhoBancoAtual}"))

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Windows;
 using AcolheStock.Data;
 using AcolheStock.Services;
@@ -34,7 +34,7 @@ namespace AcolheStock
             catch (Exception ex)
             {
                 MessageBox.Show(
-                    $"Erro crítico ao inicializar o banco de dados do AcolheStock:\n\n{ex.Message}",
+                    $"Erro crítico ao inicializar o banco de dados do doa.ai:\n\n{ex.Message}",
                     "Erro de Inicialização",
                     MessageBoxButton.OK,
                     MessageBoxImage.Error);
