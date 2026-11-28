@@ -1,0 +1,210 @@
+<UserControl x:Class="AcolheStock.Views.RelatoriosView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignHeight="750" d:DesignWidth="1050">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="0,0,0,24">
+
+            <!-- Cabeçalho -->
+            <Border Style="{StaticResource GlassCardMint}" Margin="0,0,0,24" Padding="24,20">
+                <StackPanel>
+                    <TextBlock Text="Prestação de Contas, Relatórios &amp; Backup"
+                               FontSize="20"
+                               FontWeight="Bold"
+                               Foreground="{StaticResource PrimaryDarkBrush}" />
+                    <TextBlock Text="Exporte planilhas compatíveis com Excel para auditoria, parceiros e doadores, e gerencie backups locais com facilidade."
+                               FontSize="13"
+                               Foreground="{StaticResource TextSecondaryBrush}"
+                               Margin="0,4,0,0" />
+                </StackPanel>
+            </Border>
+
+            <!-- Grid de Dois Grandes Blocos: Relatórios CSV e Backup SQLite -->
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Bloco 1: Exportação de Relatórios -->
+                <Border Grid.Column="0" Style="{StaticResource GlassCard}" Margin="0,0,12,0" Padding="24">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+                            <Border Background="#2516A34A" CornerRadius="10" Width="36" Height="36" Margin="0,0,12,0">
+                                <Path Data="{StaticResource IconReport}" Fill="#16A34A" Width="18" Height="18" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="Exportação de Relatórios (CSV)" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" />
+                                <TextBlock Text="Arquivos formatados e compatíveis com Microsoft Excel e Google Sheets" FontSize="11" Foreground="{StaticResource TextMutedBrush}" />
+                            </StackPanel>
+                        </StackPanel>
+
+                        <!-- Relatório 1: Inventário -->
+                        <Border Background="#60FFFFFF" BorderBrush="#3086EFAC" BorderThickness="1" CornerRadius="14" Padding="18,14" Margin="0,0,0,14">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+                                    <TextBlock Text="Inventário Completo de Estoque" FontWeight="Bold" FontSize="14" Foreground="{StaticResource TextPrimaryBrush}" />
+                                    <TextBlock Text="Relação completa de produtos, categorias, saldos físicos atuais, estoques mínimos, lotes e prazos de validade."
+                                               FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                                </StackPanel>
+                                <Button Grid.Column="1"
+                                        Style="{StaticResource GlassPrimaryButton}"
+                                        Padding="14,9"
+                                        VerticalAlignment="Center"
+                                        Command="{Binding ExportarInventarioCommand}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Path Data="{StaticResource IconDownload}" Fill="White" Width="14" Height="14" Stretch="Uniform" Margin="0,0,6,0" />
+                                        <TextBlock Text="Baixar CSV" />
+                                    </StackPanel>
+                                </Button>
+                            </Grid>
+                        </Border>
+
+                        <!-- Relatório 2: Movimentações -->
+                        <Border Background="#60FFFFFF" BorderBrush="#3086EFAC" BorderThickness="1" CornerRadius="14" Padding="18,14" Margin="0,0,0,14">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+                                    <TextBlock Text="Histórico Contábil de Movimentações" FontWeight="Bold" FontSize="14" Foreground="{StaticResource TextPrimaryBrush}" />
+                                    <TextBlock Text="Extrato de entradas de doadores, entregas a beneficiários/setores, descartes e correções de inventário."
+                                               FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                                </StackPanel>
+                                <Button Grid.Column="1"
+                                        Style="{StaticResource GlassSecondaryButton}"
+                                        Padding="14,9"
+                                        VerticalAlignment="Center"
+                                        Command="{Binding ExportarMovimentacoesCommand}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Path Data="{StaticResource IconDownload}" Fill="#15803D" Width="14" Height="14" Stretch="Uniform" Margin="0,0,6,0" />
+                                        <TextBlock Text="Baixar CSV" />
+                                    </StackPanel>
+                                </Button>
+                            </Grid>
+                        </Border>
+
+                        <!-- Relatório 3: Alertas -->
+                        <Border Background="#60FFFFFF" BorderBrush="#3086EFAC" BorderThickness="1" CornerRadius="14" Padding="18,14">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+                                    <TextBlock Text="Auditoria de Alertas &amp; Validade" FontWeight="Bold" FontSize="14" Foreground="{StaticResource TextPrimaryBrush}" />
+                                    <TextBlock Text="Diagnóstico dos produtos com vencimento próximo, já vencidos ou que exigem reposição imediata."
+                                               FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                                </StackPanel>
+                                <Button Grid.Column="1"
+                                        Style="{StaticResource GlassSecondaryButton}"
+                                        Padding="14,9"
+                                        VerticalAlignment="Center"
+                                        Command="{Binding ExportarAlertasCommand}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Path Data="{StaticResource IconDownload}" Fill="#15803D" Width="14" Height="14" Stretch="Uniform" Margin="0,0,6,0" />
+                                        <TextBlock Text="Baixar CSV" />
+                                    </StackPanel>
+                                </Button>
+                            </Grid>
+                        </Border>
+
+                    </StackPanel>
+                </Border>
+
+                <!-- Bloco 2: Backup e Restauração SQLite -->
+                <Border Grid.Column="1" Style="{StaticResource GlassCard}" Margin="12,0,0,0" Padding="24">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+                            <Border Background="#250284C7" CornerRadius="10" Width="36" Height="36" Margin="0,0,12,0">
+                                <Path Data="{StaticResource IconDatabase}" Fill="#0284C7" Width="18" Height="18" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="Segurança &amp; Backup Local (SQLite)" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" />
+                                <TextBlock Text="Proteção contra perda de dados operacionais e de estoque" FontSize="11" Foreground="{StaticResource TextMutedBrush}" />
+                            </StackPanel>
+                        </StackPanel>
+
+                        <!-- Cartão Caminho do Banco -->
+                        <Border Background="#50F0FDF4" BorderBrush="#4086EFAC" BorderThickness="1" CornerRadius="12" Padding="14,12" Margin="0,0,0,20">
+                            <StackPanel>
+                                <TextBlock Text="Local do Arquivo de Dados:" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource PrimaryDarkBrush}" />
+                                <TextBlock Text="{Binding CaminhoBancoAtual}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Botão 1: Criar Backup -->
+                        <Border Background="#60FFFFFF" BorderBrush="#3086EFAC" BorderThickness="1" CornerRadius="14" Padding="18,14" Margin="0,0,0,16">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+                                    <TextBlock Text="Fazer Backup Imediato" FontWeight="Bold" FontSize="14" Foreground="{StaticResource TextPrimaryBrush}" />
+                                    <TextBlock Text="Copia o banco de dados íntegro com carimbo de data/hora diretamente na sua pasta de Documentos."
+                                               FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                                </StackPanel>
+                                <Button Grid.Column="1"
+                                        Style="{StaticResource GlassPrimaryButton}"
+                                        Padding="16,10"
+                                        VerticalAlignment="Center"
+                                        Command="{Binding CriarBackupCommand}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Path Data="{StaticResource IconDatabase}" Fill="White" Width="14" Height="14" Stretch="Uniform" Margin="0,0,6,0" />
+                                        <TextBlock Text="Criar Cópia" />
+                                    </StackPanel>
+                                </Button>
+                            </Grid>
+                        </Border>
+
+                        <!-- Botão 2: Restaurar Backup -->
+                        <Border Background="#60FFFFFF" BorderBrush="#3086EFAC" BorderThickness="1" CornerRadius="14" Padding="18,14" Margin="0,0,0,20">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+                                    <TextBlock Text="Restaurar Cópia de Segurança" FontWeight="Bold" FontSize="14" Foreground="{StaticResource TextPrimaryBrush}" />
+                                    <TextBlock Text="Selecione um arquivo de backup (.db ou .sqlite) para recuperar informações salvas anteriormente."
+                                               FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                                </StackPanel>
+                                <Button Grid.Column="1"
+                                        Style="{StaticResource GlassSecondaryButton}"
+                                        Padding="14,10"
+                                        VerticalAlignment="Center"
+                                        Command="{Binding RestaurarBackupCommand}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Path Data="{StaticResource IconRefresh}" Fill="#15803D" Width="14" Height="14" Stretch="Uniform" Margin="0,0,6,0" />
+                                        <TextBlock Text="Restaurar..." />
+                                    </StackPanel>
+                                </Button>
+                            </Grid>
+                        </Border>
+
+                        <!-- Dica de Boas Práticas -->
+                        <Border Background="#2022C55E" BorderBrush="#404ADE80" BorderThickness="1" CornerRadius="12" Padding="14,10">
+                            <TextBlock Text="💡 Dica: Recomendamos realizar uma cópia de segurança semanal ou sempre após campanhas intensivas de arrecadação de doações."
+                                       FontSize="11"
+                                       Foreground="#14532D"
+                                       TextWrapping="Wrap" />
+                        </Border>
+
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
+

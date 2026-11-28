@@ -1,0 +1,245 @@
+<UserControl x:Class="AcolheStock.Views.AlertasView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignHeight="750" d:DesignWidth="1050">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Cabeçalho -->
+        <Border Style="{StaticResource GlassCardMint}" Margin="0,0,0,16" Padding="20,16">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="Central de Alertas &amp; Validades"
+                               FontSize="20"
+                               FontWeight="Bold"
+                               Foreground="{StaticResource PrimaryDarkBrush}" />
+                    <TextBlock Text="Acompanhamento preventivo para evitar perdas de alimentos e medicamentos perecíveis e desabastecimento."
+                               FontSize="13"
+                               Foreground="{StaticResource TextSecondaryBrush}"
+                               Margin="0,4,0,0" />
+                </StackPanel>
+
+                <Button Grid.Column="1"
+                        Style="{StaticResource GlassSecondaryButton}"
+                        Command="{Binding ExportarAlertasCommand}"
+                        VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal">
+                        <Path Data="{StaticResource IconDownload}" Fill="#15803D" Width="14" Height="14" Stretch="Uniform" Margin="0,0,8,0" />
+                        <TextBlock Text="Exportar Alertas (.csv)" />
+                    </StackPanel>
+                </Button>
+            </Grid>
+        </Border>
+
+        <!-- Barra de Abas de Filtros em Pills Arredondados -->
+        <Border Grid.Row="1" Style="{StaticResource GlassCard}" Margin="0,0,0,16" Padding="12,10">
+            <StackPanel Orientation="Horizontal">
+
+                <!-- Todos -->
+                <Button Style="{StaticResource GlassSecondaryButton}"
+                        Margin="0,0,8,0"
+                        Padding="14,8"
+                        Click="FiltrarTodos_Click">
+                    <TextBlock Text="Todos os Alertas" FontWeight="SemiBold" FontSize="12" Foreground="{StaticResource PrimaryDarkBrush}" />
+                </Button>
+
+                <!-- Vencidos -->
+                <Button Style="{StaticResource GlassSecondaryButton}"
+                        Margin="0,0,8,0"
+                        Padding="14,8"
+                        Command="{Binding NavegarCommand}"
+                        Click="FiltrarVencidos_Click">
+                    <StackPanel Orientation="Horizontal">
+                        <Path Data="{StaticResource IconAlert}" Fill="#DC2626" Width="12" Height="12" Stretch="Uniform" Margin="0,0,6,0" />
+                        <TextBlock Text="Vencidos" FontWeight="SemiBold" FontSize="12" Foreground="#B91C1C" />
+                    </StackPanel>
+                </Button>
+
+                <!-- Próximos do Vencimento -->
+                <Button Style="{StaticResource GlassSecondaryButton}"
+                        Margin="0,0,8,0"
+                        Padding="14,8"
+                        Click="FiltrarProximos_Click">
+                    <StackPanel Orientation="Horizontal">
+                        <Path Data="{StaticResource IconCalendar}" Fill="#D97706" Width="12" Height="12" Stretch="Uniform" Margin="0,0,6,0" />
+                        <TextBlock Text="A Vencer (30 dias)" FontWeight="SemiBold" FontSize="12" Foreground="#B45309" />
+                    </StackPanel>
+                </Button>
+
+                <!-- Estoque Baixo -->
+                <Button Style="{StaticResource GlassSecondaryButton}"
+                        Margin="0,0,8,0"
+                        Padding="14,8"
+                        Click="FiltrarEstoqueBaixo_Click">
+                    <StackPanel Orientation="Horizontal">
+                        <Path Data="{StaticResource IconBox}" Fill="#C2410C" Width="12" Height="12" Stretch="Uniform" Margin="0,0,6,0" />
+                        <TextBlock Text="Estoque Baixo / Zerado" FontWeight="SemiBold" FontSize="12" Foreground="#C2410C" />
+                    </StackPanel>
+                </Button>
+
+                <!-- Ver Todos -->
+                <Button Style="{StaticResource GlassSecondaryButton}"
+                        Padding="14,8"
+                        Click="FiltrarTodos_Click">
+                    <TextBlock Text="Limpar Filtro" FontWeight="SemiBold" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
+                </Button>
+
+            </StackPanel>
+        </Border>
+
+        <!-- Tabela / DataGrid de Alertas -->
+        <Border Grid.Row="2" Style="{StaticResource GlassCard}" Padding="12">
+            <DataGrid Style="{StaticResource GlassDataGrid}"
+                      ItemsSource="{Binding Alertas}">
+                <DataGrid.Columns>
+
+                    <!-- Nível de Criticidade -->
+                    <DataGridTemplateColumn Header="GRAVIDADE" Width="1.1*">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Border Background="{Binding Nivel, Converter={StaticResource NivelAlertaColorConverter}}"
+                                        BorderBrush="{Binding Nivel, Converter={StaticResource NivelAlertaColorConverter}, ConverterParameter=Border}"
+                                        BorderThickness="1"
+                                        CornerRadius="10"
+                                        Padding="10,4"
+                                        HorizontalAlignment="Left"
+                                        VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Nivel}"
+                                               FontSize="11"
+                                               FontWeight="Bold"
+                                               Foreground="{Binding Nivel, Converter={StaticResource NivelAlertaColorConverter}, ConverterParameter=Foreground}" />
+                                </Border>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+
+                    <!-- Tipo do Alerta -->
+                    <DataGridTemplateColumn Header="TIPO DE ALERTA" Width="1.4*">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Border Background="{Binding Tipo, Converter={StaticResource TipoAlertaColorConverter}}"
+                                        BorderBrush="{Binding Tipo, Converter={StaticResource TipoAlertaColorConverter}, ConverterParameter=Border}"
+                                        BorderThickness="1"
+                                        CornerRadius="10"
+                                        Padding="10,4"
+                                        HorizontalAlignment="Left"
+                                        VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Tipo}"
+                                               FontSize="11"
+                                               FontWeight="SemiBold"
+                                               Foreground="{Binding Tipo, Converter={StaticResource TipoAlertaColorConverter}, ConverterParameter=Foreground}" />
+                                </Border>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+
+                    <!-- Item & Categoria -->
+                    <DataGridTemplateColumn Header="ITEM / PRODUTO" Width="2*">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding ItemNome}"
+                                               FontWeight="Bold"
+                                               FontSize="13"
+                                               Foreground="{StaticResource TextPrimaryBrush}" />
+                                    <TextBlock Text="{Binding Categoria, StringFormat='Categoria: {0}'}"
+                                               FontSize="11"
+                                               Foreground="{StaticResource TextMutedBrush}" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+
+                    <!-- Diagnóstico / Mensagem -->
+                    <DataGridTemplateColumn Header="SITUAÇÃO DETECTADA" Width="2.2*">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Mensagem}"
+                                           FontSize="12"
+                                           Foreground="{StaticResource TextSecondaryBrush}"
+                                           TextWrapping="Wrap"
+                                           VerticalAlignment="Center" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+
+                    <!-- Saldo Atual vs Mínimo -->
+                    <DataGridTemplateColumn Header="SALDO / MÍNIMO" Width="1.3*">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <StackPanel VerticalAlignment="Center">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="{Binding QuantidadeAtual, StringFormat='{}{0:N0}'}"
+                                                   FontWeight="Bold"
+                                                   FontSize="12"
+                                                   Foreground="{StaticResource TextPrimaryBrush}" />
+                                        <TextBlock Text=" " />
+                                        <TextBlock Text="{Binding UnidadeMedida}"
+                                                   FontSize="11"
+                                                   Foreground="{StaticResource TextSecondaryBrush}" />
+                                    </StackPanel>
+                                    <TextBlock Text="{Binding EstoqueMinimo, StringFormat='Mínimo: {0:N0}'}"
+                                               FontSize="10"
+                                               Foreground="{StaticResource TextMutedBrush}" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+
+                    <!-- Validade -->
+                    <DataGridTemplateColumn Header="DATA VALIDADE" Width="1.2*">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding DataValidade, Converter={StaticResource DateFormatConverter}}"
+                                           FontSize="12"
+                                           FontWeight="SemiBold"
+                                           Foreground="{StaticResource TextPrimaryBrush}"
+                                           VerticalAlignment="Center" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+
+                    <!-- Ação Rápida -->
+                    <DataGridTemplateColumn Header="AÇÃO RÁPIDA" Width="120">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Button Style="{StaticResource GlassSecondaryButton}"
+                                        Padding="10,6"
+                                        FontSize="11"
+                                        VerticalAlignment="Center"
+                                        Command="{Binding DataContext.AcaoRapidaAlertaCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                        CommandParameter="{Binding}">
+                                    <TextBlock Text="Resolver →" />
+                                </Button>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+
+                </DataGrid.Columns>
+            </DataGrid>
+        </Border>
+
+        <!-- Rodapé -->
+        <Border Grid.Row="3" Margin="0,12,0,0">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <TextBlock Text="Total de alertas ativos: " FontSize="12" Foreground="{StaticResource TextMutedBrush}" />
+                <TextBlock Text="{Binding Alertas.Count}" FontWeight="Bold" FontSize="12" Foreground="#B91C1C" />
+            </StackPanel>
+        </Border>
+
+    </Grid>
+</UserControl>

@@ -1,14 +1,15 @@
 ﻿using System.Windows;
-using AcolheStock.Data;
+using AcolheStock.ViewModels;
 
 namespace AcolheStock
 {
     public partial class MainWindow : Window
     {
-        public MainWindow()
+        public MainWindow(MainViewModel viewModel)
         {
             InitializeComponent();
-            TxtStatusBanco.Text = $"Banco SQLite ativo em:\n{AppDbContext.ObterCaminhoPadraoBanco()}";
+            DataContext = viewModel;
+            Loaded += async (s, e) => await viewModel.CarregarTudoAsync();
         }
     }
 }

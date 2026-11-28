@@ -3,6 +3,7 @@ using System.Windows;
 using AcolheStock.Data;
 using AcolheStock.Services;
 using AcolheStock.Services.Interfaces;
+using AcolheStock.ViewModels;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace AcolheStock
@@ -45,13 +46,14 @@ namespace AcolheStock
 
         private static void ConfigurarServicos(IServiceCollection services)
         {
-            services.AddScoped<AppDbContext>();
-            services.AddScoped<IItemService, ItemService>();
-            services.AddScoped<IEstoqueService, EstoqueService>();
-            services.AddScoped<IAlertaService, AlertaService>();
-            services.AddScoped<IRelatorioService, RelatorioService>();
+            services.AddTransient<AppDbContext>();
+            services.AddTransient<IItemService, ItemService>();
+            services.AddTransient<IEstoqueService, EstoqueService>();
+            services.AddTransient<IAlertaService, AlertaService>();
+            services.AddTransient<IRelatorioService, RelatorioService>();
             services.AddSingleton<IBackupService>(_ => new BackupService());
 
+            services.AddTransient<MainViewModel>();
             services.AddTransient<MainWindow>();
         }
     }

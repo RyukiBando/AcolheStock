@@ -3,24 +3,850 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:views="clr-namespace:AcolheStock.Views"
+        xmlns:vm="clr-namespace:AcolheStock.ViewModels"
+        xmlns:models="clr-namespace:AcolheStock.Models"
         mc:Ignorable="d"
-        Title="AcolheStock - Backend Ativo"
-        Height="260"
-        Width="520"
-        WindowStartupLocation="CenterScreen">
-    <Grid Margin="24">
-        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-            <TextBlock Text="AcolheStock — Camada Backend Inicializada"
-                       FontSize="18"
-                       FontWeight="SemiBold"
-                       HorizontalAlignment="Center"
-                       Margin="0,0,0,8" />
-            <TextBlock x:Name="TxtStatusBanco"
-                       Text="Verificando banco de dados..."
-                       FontSize="13"
-                       Foreground="#555555"
-                       TextWrapping="Wrap"
-                       TextAlignment="Center" />
-        </StackPanel>
+        Title="AcolheStock — Gestão Solidária de Estoque &amp; Doações"
+        Height="840"
+        Width="1320"
+        MinHeight="680"
+        MinWidth="1050"
+        WindowStartupLocation="CenterScreen"
+        FontFamily="Segoe UI Variable Display, Segoe UI, sans-serif">
+
+    <!-- Fundo Geral com Degradê Suave de Verde Claro e Efeito Glassmorphism -->
+    <Window.Background>
+        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+            <GradientStop Color="#F0FDF4" Offset="0" />
+            <GradientStop Color="#ECFDF5" Offset="0.4" />
+            <GradientStop Color="#F7FEE7" Offset="0.8" />
+            <GradientStop Color="#E6F4EA" Offset="1" />
+        </LinearGradientBrush>
+    </Window.Background>
+
+    <Grid>
+        <!-- Camada de Formas Orgânicas Especulares (Orbs de Luz com Transparência) -->
+        <Canvas IsHitTestVisible="False">
+            <!-- Esfera Superior Esquerda (Verde Menta Claro Translúcido) -->
+            <Ellipse Width="550" Height="550" Canvas.Left="-150" Canvas.Top="-150">
+                <Ellipse.Fill>
+                    <RadialGradientBrush>
+                        <GradientStop Color="#4086EFAC" Offset="0" />
+                        <GradientStop Color="#1586EFAC" Offset="0.6" />
+                        <GradientStop Color="#0086EFAC" Offset="1" />
+                    </RadialGradientBrush>
+                </Ellipse.Fill>
+            </Ellipse>
+
+            <!-- Esfera Superior Direita (Esmeralda Transparente) -->
+            <Ellipse Width="650" Height="650" Canvas.Right="-180" Canvas.Top="50">
+                <Ellipse.Fill>
+                    <RadialGradientBrush>
+                        <GradientStop Color="#35A7F3D0" Offset="0" />
+                        <GradientStop Color="#10A7F3D0" Offset="0.65" />
+                        <GradientStop Color="#00A7F3D0" Offset="1" />
+                    </RadialGradientBrush>
+                </Ellipse.Fill>
+            </Ellipse>
+
+            <!-- Esfera Inferior Central (Limão Menta Translúcido) -->
+            <Ellipse Width="600" Height="600" Canvas.Left="400" Canvas.Bottom="-200">
+                <Ellipse.Fill>
+                    <RadialGradientBrush>
+                        <GradientStop Color="#30BBF7D0" Offset="0" />
+                        <GradientStop Color="#10BBF7D0" Offset="0.6" />
+                        <GradientStop Color="#00BBF7D0" Offset="1" />
+                    </RadialGradientBrush>
+                </Ellipse.Fill>
+            </Ellipse>
+        </Canvas>
+
+        <!-- Layout Principal: Barra Lateral Translúcida + Área de Conteúdo -->
+        <Grid Margin="18">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="260" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- ========================================== -->
+            <!-- BARRA LATERAL (MENU GLASS TRANSLÚCIDO)     -->
+            <!-- ========================================== -->
+            <Border Grid.Column="0"
+                    Background="#C8FFFFFF"
+                    BorderBrush="#5586EFAC"
+                    BorderThickness="1"
+                    CornerRadius="22"
+                    Margin="0,0,14,0"
+                    Padding="16,20"
+                    Effect="{StaticResource GlassCardShadow}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <!-- LOGO & IDENTIDADE VISUAL -->
+                    <StackPanel Grid.Row="0" Margin="4,0,4,28">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <!-- Ícone Folha / Cuidado Verde Translúcido -->
+                            <Border Width="42" Height="42"
+                                    CornerRadius="12"
+                                    Margin="0,0,12,0">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                        <GradientStop Color="#34D399" Offset="0" />
+                                        <GradientStop Color="#16A34A" Offset="1" />
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                                <Path Data="{StaticResource IconLogoLeaf}"
+                                      Fill="White"
+                                      Width="22" Height="22"
+                                      Stretch="Uniform"
+                                      HorizontalAlignment="Center"
+                                      VerticalAlignment="Center" />
+                            </Border>
+
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="AcolheStock"
+                                           FontSize="19"
+                                           FontWeight="Bold"
+                                           Foreground="{StaticResource PrimaryDarkBrush}" />
+                                <TextBlock Text="Gestão Solidária &amp; Estoque"
+                                           FontSize="11"
+                                           FontWeight="SemiBold"
+                                           Foreground="#2D6A4F" />
+                            </StackPanel>
+                        </StackPanel>
+
+                        <!-- Linha Separadora Sutil Translúcida -->
+                        <Border Height="1" Background="#3086EFAC" Margin="0,18,0,0" />
+                    </StackPanel>
+
+                    <!-- MENU DE NAVEGAÇÃO EM PILLS TRANSLÚCIDOS -->
+                    <StackPanel Grid.Row="1">
+
+                        <!-- Item: Dashboard -->
+                        <Button Margin="0,0,0,8"
+                                Cursor="Hand"
+                                Command="{Binding NavegarCommand}"
+                                CommandParameter="Dashboard">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border Background="{Binding CurrentView, Converter={StaticResource EqualityToBrushConverter}, ConverterParameter='Dashboard'}"
+                                            BorderBrush="#4086EFAC"
+                                            BorderThickness="1"
+                                            CornerRadius="14"
+                                            Padding="14,12">
+                                        <StackPanel Orientation="Horizontal">
+                                            <Path Data="{StaticResource IconDashboard}"
+                                                  Fill="{Binding CurrentView, Converter={StaticResource EqualityToForegroundConverter}, ConverterParameter='Dashboard'}"
+                                                  Width="18" Height="18"
+                                                  Stretch="Uniform"
+                                                  Margin="0,0,12,0" />
+                                            <TextBlock Text="Visão Geral"
+                                                       FontWeight="SemiBold"
+                                                       FontSize="13"
+                                                       Foreground="{Binding CurrentView, Converter={StaticResource EqualityToForegroundConverter}, ConverterParameter='Dashboard'}"
+                                                       VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Border>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+
+                        <!-- Item: Itens & Doações -->
+                        <Button Margin="0,0,0,8"
+                                Cursor="Hand"
+                                Command="{Binding NavegarCommand}"
+                                CommandParameter="Itens">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border Background="{Binding CurrentView, Converter={StaticResource EqualityToBrushConverter}, ConverterParameter='Itens'}"
+                                            BorderBrush="#4086EFAC"
+                                            BorderThickness="1"
+                                            CornerRadius="14"
+                                            Padding="14,12">
+                                        <StackPanel Orientation="Horizontal">
+                                            <Path Data="{StaticResource IconBox}"
+                                                  Fill="{Binding CurrentView, Converter={StaticResource EqualityToForegroundConverter}, ConverterParameter='Itens'}"
+                                                  Width="18" Height="18"
+                                                  Stretch="Uniform"
+                                                  Margin="0,0,12,0" />
+                                            <TextBlock Text="Catálogo &amp; Doações"
+                                                       FontWeight="SemiBold"
+                                                       FontSize="13"
+                                                       Foreground="{Binding CurrentView, Converter={StaticResource EqualityToForegroundConverter}, ConverterParameter='Itens'}"
+                                                       VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Border>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+
+                        <!-- Item: Movimentações -->
+                        <Button Margin="0,0,0,8"
+                                Cursor="Hand"
+                                Command="{Binding NavegarCommand}"
+                                CommandParameter="Movimentacoes">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border Background="{Binding CurrentView, Converter={StaticResource EqualityToBrushConverter}, ConverterParameter='Movimentacoes'}"
+                                            BorderBrush="#4086EFAC"
+                                            BorderThickness="1"
+                                            CornerRadius="14"
+                                            Padding="14,12">
+                                        <StackPanel Orientation="Horizontal">
+                                            <Path Data="{StaticResource IconMovement}"
+                                                  Fill="{Binding CurrentView, Converter={StaticResource EqualityToForegroundConverter}, ConverterParameter='Movimentacoes'}"
+                                                  Width="18" Height="18"
+                                                  Stretch="Uniform"
+                                                  Margin="0,0,12,0" />
+                                            <TextBlock Text="Movimentações"
+                                                       FontWeight="SemiBold"
+                                                       FontSize="13"
+                                                       Foreground="{Binding CurrentView, Converter={StaticResource EqualityToForegroundConverter}, ConverterParameter='Movimentacoes'}"
+                                                       VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Border>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+
+                        <!-- Item: Alertas -->
+                        <Button Margin="0,0,0,8"
+                                Cursor="Hand"
+                                Command="{Binding NavegarCommand}"
+                                CommandParameter="Alertas">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border Background="{Binding CurrentView, Converter={StaticResource EqualityToBrushConverter}, ConverterParameter='Alertas'}"
+                                            BorderBrush="#4086EFAC"
+                                            BorderThickness="1"
+                                            CornerRadius="14"
+                                            Padding="14,12">
+                                        <Grid>
+                                            <StackPanel Orientation="Horizontal">
+                                                <Path Data="{StaticResource IconAlert}"
+                                                      Fill="{Binding CurrentView, Converter={StaticResource EqualityToForegroundConverter}, ConverterParameter='Alertas'}"
+                                                      Width="18" Height="18"
+                                                      Stretch="Uniform"
+                                                      Margin="0,0,12,0" />
+                                                <TextBlock Text="Alertas &amp; Validades"
+                                                           FontWeight="SemiBold"
+                                                           FontSize="13"
+                                                           Foreground="{Binding CurrentView, Converter={StaticResource EqualityToForegroundConverter}, ConverterParameter='Alertas'}"
+                                                           VerticalAlignment="Center" />
+                                            </StackPanel>
+
+                                            <!-- Badge de Contagem Urgente -->
+                                            <Border HorizontalAlignment="Right"
+                                                    Background="#25DC2626"
+                                                    BorderBrush="#60FCA5A5"
+                                                    BorderThickness="1"
+                                                    CornerRadius="8"
+                                                    Padding="6,1"
+                                                    Visibility="{Binding AlertasUrgentesDashboard.Count, Converter={StaticResource BoolToVisConverter}}">
+                                                <TextBlock Text="{Binding AlertasUrgentesDashboard.Count}"
+                                                           FontSize="10"
+                                                           FontWeight="Bold"
+                                                           Foreground="#B91C1C" />
+                                            </Border>
+                                        </Grid>
+                                    </Border>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+
+                        <!-- Item: Relatórios & Backup -->
+                        <Button Cursor="Hand"
+                                Command="{Binding NavegarCommand}"
+                                CommandParameter="Relatorios">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border Background="{Binding CurrentView, Converter={StaticResource EqualityToBrushConverter}, ConverterParameter='Relatorios'}"
+                                            BorderBrush="#4086EFAC"
+                                            BorderThickness="1"
+                                            CornerRadius="14"
+                                            Padding="14,12">
+                                        <StackPanel Orientation="Horizontal">
+                                            <Path Data="{StaticResource IconReport}"
+                                                  Fill="{Binding CurrentView, Converter={StaticResource EqualityToForegroundConverter}, ConverterParameter='Relatorios'}"
+                                                  Width="18" Height="18"
+                                                  Stretch="Uniform"
+                                                  Margin="0,0,12,0" />
+                                            <TextBlock Text="Relatórios &amp; Backup"
+                                                       FontWeight="SemiBold"
+                                                       FontSize="13"
+                                                       Foreground="{Binding CurrentView, Converter={StaticResource EqualityToForegroundConverter}, ConverterParameter='Relatorios'}"
+                                                       VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Border>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+
+                    </StackPanel>
+
+                    <!-- RODAPÉ DA BARRA LATERAL -->
+                    <Border Grid.Row="2"
+                            Background="#50F0FDF4"
+                            BorderBrush="#4086EFAC"
+                            BorderThickness="1"
+                            CornerRadius="14"
+                            Padding="12,10">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Ellipse Width="8" Height="8" Fill="#16A34A" Margin="0,0,6,0" />
+                                <TextBlock Text="SQLite Local Conectado"
+                                           FontSize="11"
+                                           FontWeight="SemiBold"
+                                           Foreground="#14532D" />
+                            </StackPanel>
+                            <TextBlock Text="AcolheStock v1.0 • Seguro &amp; Offline"
+                                       FontSize="10"
+                                       Foreground="{StaticResource TextMutedBrush}"
+                                       Margin="0,4,0,0" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Border>
+
+            <!-- ========================================== -->
+            <!-- ÁREA PRINCIPAL DE CONTEÚDO                 -->
+            <!-- ========================================== -->
+            <Grid Grid.Column="1">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <!-- Barra Superior de Navegação / Informações -->
+                <Border Grid.Row="0"
+                        Background="#A6FFFFFF"
+                        BorderBrush="#4086EFAC"
+                        BorderThickness="1"
+                        CornerRadius="18"
+                        Margin="0,0,0,14"
+                        Padding="20,12"
+                        Effect="{StaticResource GlassCardShadow}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Título da Tela Ativa -->
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Sistema de Gerenciamento de Doações"
+                                       FontSize="11"
+                                       FontWeight="SemiBold"
+                                       Foreground="#16A34A" />
+                            <TextBlock Text="{Binding CurrentView, StringFormat='Visão: {0}'}"
+                                       FontSize="16"
+                                       FontWeight="Bold"
+                                       Foreground="{StaticResource TextPrimaryBrush}"
+                                       Margin="0,2,0,0" />
+                        </StackPanel>
+
+                        <!-- Data Atual e Ações -->
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                            <!-- Pill de Data Atual -->
+                            <Border Background="#40F0FDF4"
+                                    BorderBrush="#5086EFAC"
+                                    BorderThickness="1"
+                                    CornerRadius="10"
+                                    Padding="12,6"
+                                    Margin="0,0,10,0">
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Data="{StaticResource IconCalendar}" Fill="#16A34A" Width="13" Height="13" Stretch="Uniform" Margin="0,0,6,0" />
+                                    <TextBlock Text="{Binding DataHojeFormatada}"
+                                               FontSize="12"
+                                               FontWeight="SemiBold"
+                                               Foreground="{StaticResource TextSecondaryBrush}" />
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Botão Atualizar Dados -->
+                            <Button Style="{StaticResource GlassSecondaryButton}"
+                                    Command="{Binding AtualizarTudoCommand}"
+                                    ToolTip="Atualizar dados em tempo real"
+                                    Padding="10,6">
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Data="{StaticResource IconRefresh}" Fill="{StaticResource PrimaryBrush}" Width="13" Height="13" Stretch="Uniform" Margin="0,0,4,0" />
+                                    <TextBlock Text="Atualizar" FontSize="12" />
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- Container Dinâmico das Telas -->
+                <Grid Grid.Row="1">
+                    <!-- 1. Tela Dashboard -->
+                    <views:DashboardView Visibility="{Binding CurrentView, Converter={StaticResource EqualityToVisConverter}, ConverterParameter='Dashboard'}" />
+
+                    <!-- 2. Tela Catálogo / Itens -->
+                    <views:ItensView Visibility="{Binding CurrentView, Converter={StaticResource EqualityToVisConverter}, ConverterParameter='Itens'}" />
+
+                    <!-- 3. Tela Movimentações -->
+                    <views:MovimentacoesView Visibility="{Binding CurrentView, Converter={StaticResource EqualityToVisConverter}, ConverterParameter='Movimentacoes'}" />
+
+                    <!-- 4. Tela Alertas -->
+                    <views:AlertasView Visibility="{Binding CurrentView, Converter={StaticResource EqualityToVisConverter}, ConverterParameter='Alertas'}" />
+
+                    <!-- 5. Tela Relatórios -->
+                    <views:RelatoriosView Visibility="{Binding CurrentView, Converter={StaticResource EqualityToVisConverter}, ConverterParameter='Relatorios'}" />
+                </Grid>
+
+            </Grid>
+        </Grid>
+
+        <!-- ========================================== -->
+        <!-- CAMADA DE OVERLAY MODAL (FROSTED GLASS)    -->
+        <!-- ========================================== -->
+        <Grid Background="#40062E16"
+              Visibility="{Binding IsModalOpen, Converter={StaticResource BoolToVisConverter}}"
+              Panel.ZIndex="100">
+
+            <!-- MODAL 1: FORMULÁRIO DE ITEM (NOVO / EDITAR) -->
+            <Border Style="{StaticResource GlassCard}"
+                    Background="#F8FFFFFF"
+                    BorderBrush="#7086EFAC"
+                    BorderThickness="1.5"
+                    CornerRadius="20"
+                    MaxWidth="640"
+                    MaxHeight="700"
+                    Margin="24"
+                    Padding="28,24"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Effect="{StaticResource GlassModalShadow}"
+                    Visibility="{Binding ModalTipo, Converter={StaticResource EqualityToVisConverter}, ConverterParameter='ItemForm'}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <!-- Cabeçalho do Modal -->
+                    <Grid Grid.Row="0" Margin="0,0,0,20">
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="{Binding ItemForm.Titulo}"
+                                       FontSize="18"
+                                       FontWeight="Bold"
+                                       Foreground="{StaticResource PrimaryDarkBrush}" />
+                            <TextBlock Text="Preencha os campos abaixo com as informações do item ou doação."
+                                       FontSize="12"
+                                       Foreground="{StaticResource TextSecondaryBrush}"
+                                       Margin="0,2,0,0" />
+                        </StackPanel>
+
+                        <Button Style="{StaticResource GlassIconButton}"
+                                Command="{Binding FecharModalCommand}"
+                                HorizontalAlignment="Right"
+                                VerticalAlignment="Top">
+                            <Path Data="{StaticResource IconClose}" Fill="{StaticResource TextSecondaryBrush}" Width="12" Height="12" Stretch="Uniform" />
+                        </Button>
+                    </Grid>
+
+                    <!-- Campos do Formulário -->
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="0,0,0,20">
+                        <StackPanel>
+
+                            <!-- Nome -->
+                            <TextBlock Text="Nome do Item / Produto: *" FontWeight="SemiBold" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                            <TextBox Style="{StaticResource GlassTextBox}"
+                                     Text="{Binding ItemForm.Nome, UpdateSourceTrigger=PropertyChanged}"
+                                     Margin="0,0,0,12" />
+
+                            <!-- Descrição -->
+                            <TextBlock Text="Descrição Detalhada:" FontWeight="SemiBold" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                            <TextBox Style="{StaticResource GlassTextBox}"
+                                     Text="{Binding ItemForm.Descricao, UpdateSourceTrigger=PropertyChanged}"
+                                     Margin="0,0,0,12" />
+
+                            <!-- Linha: Categoria e Unidade de Medida -->
+                            <Grid Margin="0,0,0,12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+
+                                <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                                    <TextBlock Text="Categoria: *" FontWeight="SemiBold" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                                    <ComboBox Style="{StaticResource GlassComboBox}"
+                                              ItemsSource="{Binding ItemForm.CategoriasDisponiveis}"
+                                              SelectedItem="{Binding ItemForm.Categoria}" />
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="1" Margin="8,0,0,0">
+                                    <TextBlock Text="Unidade de Medida: *" FontWeight="SemiBold" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                                    <ComboBox Style="{StaticResource GlassComboBox}"
+                                              ItemsSource="{Binding ItemForm.UnidadesComuns}"
+                                              Text="{Binding ItemForm.UnidadeMedida}"
+                                              IsEditable="True" />
+                                </StackPanel>
+                            </Grid>
+
+                            <!-- Linha: Quantidade e Estoque Mínimo -->
+                            <Grid Margin="0,0,0,12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+
+                                <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                                    <TextBlock Text="Quantidade Atual / Inicial: *" FontWeight="SemiBold" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                                    <TextBox Style="{StaticResource GlassTextBox}"
+                                             Text="{Binding ItemForm.QuantidadeAtual, UpdateSourceTrigger=PropertyChanged, TargetNullValue=0}" />
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="1" Margin="8,0,0,0">
+                                    <TextBlock Text="Estoque Mínimo de Segurança: *" FontWeight="SemiBold" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                                    <TextBox Style="{StaticResource GlassTextBox}"
+                                             Text="{Binding ItemForm.EstoqueMinimo, UpdateSourceTrigger=PropertyChanged, TargetNullValue=5}" />
+                                </StackPanel>
+                            </Grid>
+
+                            <!-- Linha: Validade e Lote -->
+                            <Grid Margin="0,0,0,12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+
+                                <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                                    <TextBlock Text="Data de Validade (se houver):" FontWeight="SemiBold" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                                    <DatePicker Style="{StaticResource GlassDatePicker}"
+                                                SelectedDate="{Binding ItemForm.DataValidade}" />
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="1" Margin="8,0,0,0">
+                                    <TextBlock Text="Lote / Identificador:" FontWeight="SemiBold" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                                    <TextBox Style="{StaticResource GlassTextBox}"
+                                             Text="{Binding ItemForm.Lote, UpdateSourceTrigger=PropertyChanged}" />
+                                </StackPanel>
+                            </Grid>
+
+                            <!-- Localização Física -->
+                            <TextBlock Text="Localização Física no Abrigo / Estoque:" FontWeight="SemiBold" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                            <TextBox Style="{StaticResource GlassTextBox}"
+                                     Text="{Binding ItemForm.Localizacao, UpdateSourceTrigger=PropertyChanged}"
+                                     Margin="0,0,0,12" />
+
+                            <!-- Observações -->
+                            <TextBlock Text="Observações Complementares:" FontWeight="SemiBold" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                            <TextBox Style="{StaticResource GlassTextBox}"
+                                     Text="{Binding ItemForm.Observacoes, UpdateSourceTrigger=PropertyChanged}"
+                                     Height="60"
+                                     TextWrapping="Wrap"
+                                     AcceptsReturn="True"
+                                     Margin="0,0,0,12" />
+
+                            <!-- CheckBox Ativo -->
+                            <CheckBox IsChecked="{Binding ItemForm.Ativo}"
+                                      Content="Item Ativo (Disponível para entrada e saída de doações)"
+                                      FontSize="12"
+                                      Foreground="{StaticResource TextSecondaryBrush}" />
+
+                        </StackPanel>
+                    </ScrollViewer>
+
+                    <!-- Botões de Ação -->
+                    <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button Style="{StaticResource GlassSecondaryButton}"
+                                Command="{Binding FecharModalCommand}"
+                                Margin="0,0,10,0">
+                            <TextBlock Text="Cancelar" />
+                        </Button>
+
+                        <Button Style="{StaticResource GlassPrimaryButton}"
+                                Command="{Binding SalvarItemCommand}">
+                            <TextBlock Text="Salvar Item" />
+                        </Button>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- MODAL 2: FORMULÁRIO DE MOVIMENTAÇÃO (ENTRADA / SAÍDA / DESCARTE / AJUSTE) -->
+            <Border Style="{StaticResource GlassCard}"
+                    Background="#F8FFFFFF"
+                    BorderBrush="#7086EFAC"
+                    BorderThickness="1.5"
+                    CornerRadius="20"
+                    MaxWidth="580"
+                    MaxHeight="660"
+                    Margin="24"
+                    Padding="28,24"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Effect="{StaticResource GlassModalShadow}"
+                    Visibility="{Binding ModalTipo, Converter={StaticResource EqualityToVisConverter}, ConverterParameter='MovimentacaoForm'}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <!-- Cabeçalho -->
+                    <Grid Grid.Row="0" Margin="0,0,0,20">
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="{Binding MovimentacaoForm.Titulo}"
+                                       FontSize="18"
+                                       FontWeight="Bold"
+                                       Foreground="{StaticResource PrimaryDarkBrush}" />
+                            <TextBlock Text="Atualização imediata com validação de saldo e auditoria."
+                                       FontSize="12"
+                                       Foreground="{StaticResource TextSecondaryBrush}"
+                                       Margin="0,2,0,0" />
+                        </StackPanel>
+
+                        <Button Style="{StaticResource GlassIconButton}"
+                                Command="{Binding FecharModalCommand}"
+                                HorizontalAlignment="Right"
+                                VerticalAlignment="Top">
+                            <Path Data="{StaticResource IconClose}" Fill="{StaticResource TextSecondaryBrush}" Width="12" Height="12" Stretch="Uniform" />
+                        </Button>
+                    </Grid>
+
+                    <!-- Conteúdo do Formulário -->
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="0,0,0,20">
+                        <StackPanel>
+
+                            <!-- Seleção de Item -->
+                            <TextBlock Text="Item / Doação: *" FontWeight="SemiBold" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                            <ComboBox Style="{StaticResource GlassComboBox}"
+                                      ItemsSource="{Binding TodosItensAtivos}"
+                                      SelectedItem="{Binding MovimentacaoForm.ItemSelecionado}"
+                                      DisplayMemberPath="Nome"
+                                      Margin="0,0,0,6" />
+
+                            <!-- Saldo Atual Informado -->
+                            <TextBlock Text="{Binding MovimentacaoForm.SaldoAtualTexto}"
+                                       FontSize="11"
+                                       FontWeight="SemiBold"
+                                       Foreground="#15803D"
+                                       Margin="0,0,0,12" />
+
+                            <!-- Quantidade -->
+                            <TextBlock Text="{Binding MovimentacaoForm.RotuloQuantidade}" FontWeight="SemiBold" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                            <TextBox Style="{StaticResource GlassTextBox}"
+                                     Text="{Binding MovimentacaoForm.Quantidade, UpdateSourceTrigger=PropertyChanged}"
+                                     Margin="0,0,0,12" />
+
+                            <!-- Doador / Beneficiário (Se aplicável) -->
+                            <StackPanel Visibility="{Binding MovimentacaoForm.IsAjuste, Converter={StaticResource InverseBoolToVisConverter}}">
+                                <TextBlock Text="{Binding MovimentacaoForm.RotuloOrigemDestino}" FontWeight="SemiBold" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                                <TextBox Style="{StaticResource GlassTextBox}"
+                                         Text="{Binding MovimentacaoForm.OrigemDestino, UpdateSourceTrigger=PropertyChanged}"
+                                         Margin="0,0,0,12" />
+                            </StackPanel>
+
+                            <!-- Motivo / Finalidade -->
+                            <TextBlock Text="Motivo / Justificativa: *" FontWeight="SemiBold" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                            <TextBox Style="{StaticResource GlassTextBox}"
+                                     Text="{Binding MovimentacaoForm.Motivo, UpdateSourceTrigger=PropertyChanged}"
+                                     Margin="0,0,0,12" />
+
+                            <!-- Responsável (Voluntário) -->
+                            <TextBlock Text="Responsável pelo Registro:" FontWeight="SemiBold" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                            <TextBox Style="{StaticResource GlassTextBox}"
+                                     Text="{Binding MovimentacaoForm.Responsavel, UpdateSourceTrigger=PropertyChanged}"
+                                     Margin="0,0,0,12" />
+
+                            <!-- Campos Extras para Entrada: Data Validade e Lote -->
+                            <Grid Margin="0,0,0,12" Visibility="{Binding MovimentacaoForm.IsEntrada, Converter={StaticResource BoolToVisConverter}}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+
+                                <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                                    <TextBlock Text="Nova Validade (se houver):" FontWeight="SemiBold" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                                    <DatePicker Style="{StaticResource GlassDatePicker}"
+                                                SelectedDate="{Binding MovimentacaoForm.DataValidade}" />
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="1" Margin="8,0,0,0">
+                                    <TextBlock Text="Lote Recebido:" FontWeight="SemiBold" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                                    <TextBox Style="{StaticResource GlassTextBox}"
+                                             Text="{Binding MovimentacaoForm.Lote, UpdateSourceTrigger=PropertyChanged}" />
+                                </StackPanel>
+                            </Grid>
+
+                            <!-- Observações -->
+                            <TextBlock Text="Observações Complementares:" FontWeight="SemiBold" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                            <TextBox Style="{StaticResource GlassTextBox}"
+                                     Text="{Binding MovimentacaoForm.Observacao, UpdateSourceTrigger=PropertyChanged}"
+                                     Height="50"
+                                     TextWrapping="Wrap"
+                                     AcceptsReturn="True" />
+
+                        </StackPanel>
+                    </ScrollViewer>
+
+                    <!-- Botões de Ação -->
+                    <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button Style="{StaticResource GlassSecondaryButton}"
+                                Command="{Binding FecharModalCommand}"
+                                Margin="0,0,10,0">
+                            <TextBlock Text="Cancelar" />
+                        </Button>
+
+                        <Button Style="{StaticResource GlassPrimaryButton}"
+                                Command="{Binding SalvarMovimentacaoCommand}">
+                            <TextBlock Text="Confirmar Movimentação" />
+                        </Button>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- MODAL 3: DIÁLOGO DE CONFIRMAÇÃO (EXCLUSÃO / RESTAURAÇÃO) -->
+            <Border Style="{StaticResource GlassCard}"
+                    Background="#F8FFFFFF"
+                    BorderBrush="#7086EFAC"
+                    BorderThickness="1.5"
+                    CornerRadius="20"
+                    MaxWidth="480"
+                    Margin="24"
+                    Padding="28,24"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Effect="{StaticResource GlassModalShadow}"
+                    Visibility="{Binding ModalTipo, Converter={StaticResource EqualityToVisConverter}, ConverterParameter='Confirmacao'}">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+                        <Border Background="#25DC2626" CornerRadius="12" Width="40" Height="40" Margin="0,0,12,0">
+                            <Path Data="{StaticResource IconAlert}" Fill="#DC2626" Width="20" Height="20" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="{Binding ConfirmacaoTitulo}"
+                                       FontSize="16"
+                                       FontWeight="Bold"
+                                       Foreground="{StaticResource TextPrimaryBrush}" />
+                            <TextBlock Text="Ação requer confirmação do usuário"
+                                       FontSize="11"
+                                       Foreground="{StaticResource TextMutedBrush}" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <TextBlock Text="{Binding ConfirmacaoMensagem}"
+                               FontSize="13"
+                               Foreground="{StaticResource TextSecondaryBrush}"
+                               TextWrapping="Wrap"
+                               Margin="0,0,0,24" />
+
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button Style="{StaticResource GlassSecondaryButton}"
+                                Command="{Binding FecharModalCommand}"
+                                Margin="0,0,10,0">
+                            <TextBlock Text="Cancelar" />
+                        </Button>
+
+                        <Button Style="{StaticResource GlassDangerButton}"
+                                Command="{Binding ExecutarAcaoConfirmadaCommand}">
+                            <TextBlock Text="Confirmar Operação" />
+                        </Button>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+        </Grid>
+
+        <!-- ========================================== -->
+        <!-- BANNER FLUTUANTE DE NOTIFICAÇÃO (TOAST)    -->
+        <!-- ========================================== -->
+        <Border HorizontalAlignment="Right"
+                VerticalAlignment="Top"
+                Margin="0,28,28,0"
+                CornerRadius="14"
+                Padding="18,12"
+                Panel.ZIndex="200"
+                Effect="{StaticResource GlassCardShadow}"
+                Visibility="{Binding ToastVisivel, Converter={StaticResource BoolToVisConverter}}">
+            <Border.Style>
+                <Style TargetType="Border">
+                    <Setter Property="Background" Value="#F2FFFFFF" />
+                    <Setter Property="BorderBrush" Value="#8086EFAC" />
+                    <Setter Property="BorderThickness" Value="1.5" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding ToastTipo}" Value="Erro">
+                            <Setter Property="Background" Value="#F5FEF2F2" />
+                            <Setter Property="BorderBrush" Value="#80F87171" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding ToastTipo}" Value="Aviso">
+                            <Setter Property="Background" Value="#F5FFFBEB" />
+                            <Setter Property="BorderBrush" Value="#80FBBF24" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Border.Style>
+
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Ícone do Toast -->
+                <Border Width="28" Height="28" CornerRadius="8" Margin="0,0,10,0" VerticalAlignment="Center">
+                    <Border.Style>
+                        <Style TargetType="Border">
+                            <Setter Property="Background" Value="#2522C55E" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding ToastTipo}" Value="Erro">
+                                    <Setter Property="Background" Value="#25EF4444" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding ToastTipo}" Value="Aviso">
+                                    <Setter Property="Background" Value="#25F59E0B" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
+                    <Path Data="{StaticResource IconCheck}" Fill="#16A34A" Width="14" Height="14" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <Path.Style>
+                            <Style TargetType="Path">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding ToastTipo}" Value="Erro">
+                                        <Setter Property="Data" Value="{StaticResource IconClose}" />
+                                        <Setter Property="Fill" Value="#DC2626" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding ToastTipo}" Value="Aviso">
+                                        <Setter Property="Data" Value="{StaticResource IconAlert}" />
+                                        <Setter Property="Fill" Value="#D97706" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Path.Style>
+                    </Path>
+                </Border>
+
+                <!-- Mensagem -->
+                <TextBlock Grid.Column="1"
+                           Text="{Binding ToastMensagem}"
+                           FontSize="13"
+                           FontWeight="SemiBold"
+                           Foreground="{StaticResource TextPrimaryBrush}"
+                           VerticalAlignment="Center"
+                           TextWrapping="Wrap"
+                           MaxWidth="340" />
+
+                <!-- Botão Fechar Toast -->
+                <Button Grid.Column="2"
+                        Style="{StaticResource GlassIconButton}"
+                        Command="{Binding FecharToastCommand}"
+                        Margin="8,0,0,0"
+                        Padding="4"
+                        VerticalAlignment="Center">
+                    <Path Data="{StaticResource IconClose}" Fill="{StaticResource TextMutedBrush}" Width="10" Height="10" Stretch="Uniform" />
+                </Button>
+            </Grid>
+        </Border>
+
     </Grid>
 </Window>
